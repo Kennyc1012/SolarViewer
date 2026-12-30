@@ -79,7 +79,7 @@ fun DailyTitle(barPoint: BarPoint, modifier: Modifier = Modifier) {
 //region BarChart
 @Composable
 fun BarGraph(
-        barPair: Pair<BarDataSet, List<Date>>,
+        barPair: Pair<BarDataSet<Date>, List<Date>>,
         modifier: Modifier = Modifier,
         listener: OnChartValueSelectedListener? = null
 ) {
@@ -87,19 +87,19 @@ fun BarGraph(
             factory = { context ->
                 BarChart(context).apply {
                     val white = resources.getColor(R.color.white_80, context.theme)
-                    xAxis.setDrawGridLines(false)
+                    xAxis.isDrawGridLinesEnabled = false
                     xAxis.position = XAxis.XAxisPosition.BOTH_SIDED
                     axisRight.isEnabled = false
-                    axisLeft.setDrawGridLines(false)
+                    axisLeft.isDrawGridLinesEnabled = false
                     axisLeft.textColor = white
                     axisLeft.valueFormatter = BarChartYAxisFormatter()
                     xAxis.textColor = white
                     legend.textColor = white
                     xAxis.position = XAxis.XAxisPosition.BOTTOM
-                    setPinchZoom(false)
-                    setScaleEnabled(false)
-                    setTouchEnabled(true)
-                    setOnChartValueSelectedListener(listener)
+                    isPinchZoomEnabled = false
+                    isScaleEnabled = false
+                    isTouchEnabled = true
+                    onChartValueSelectedListener = listener
                     data = BarData(barPair.first)
                     xAxis.valueFormatter = BarChartXAxisFormatter(barPair.second)
                     invalidate()
@@ -110,7 +110,7 @@ fun BarGraph(
 private fun generateBarData(
         context: Context,
         solarData: List<SolarGraphData>
-): Pair<BarDataSet, List<Date>> {
+): Pair<BarDataSet<Date>, List<Date>> {
     val producedColor =
             ResourcesCompat.getColor(context.resources, R.color.color_production, context.theme)
     val consumedColor =
@@ -126,10 +126,10 @@ private fun generateBarData(
     val time = mutableListOf<Date>()
     val entries = solarData.map {
         time.add(it.time)
-        BarEntry(it.x, floatArrayOf(it.produced, it.consumed), it.time)
+        BarEntry(it.x, listOf(it.produced, it.consumed), data = it.time)
     }
 
-    val barData = BarDataSet(entries, null).apply {
+    val barData = BarDataSet(entries, "").apply {
         val consumedLabel = context.getString(
                 R.string.daily_consumed,
                 solarData.sumOf { it.consumed.toInt().absoluteValue }.asKilowattString()
@@ -140,9 +140,9 @@ private fun generateBarData(
                 solarData.sumOf { it.produced.toInt() }.asKilowattString()
         )
 
-        stackLabels = arrayOf(producedLabel, consumedLabel)
+        stackLabels = listOf(producedLabel, consumedLabel)
         colors = barColors
-        setDrawValues(false)
+        isDrawValuesEnabled = false
     }
 
     return Pair(barData, time)
@@ -206,7 +206,7 @@ private fun DailyScreenUi(
 }
 
 private fun createBarListener(
-        barPair: Pair<BarDataSet, List<Date>>,
+        barPair: Pair<BarDataSet<Date>, List<Date>>,
         pointSelected: (BarPoint) -> Unit = {}
 ): OnChartValueSelectedListener {
     return object : OnChartValueSelectedListener {
@@ -214,14 +214,12 @@ private fun createBarListener(
             pointSelected.invoke(BarPoint.EMPTY_POINT)
         }
 
-        override fun onValueSelected(e: Entry, h: Highlight) {
-            val barData = BarData(barPair.first)
-            val entries = barData.dataSets[0]
-            val stats = entries.getEntryForIndex(h.x.toInt())
+        override fun onValueSelected(e: Entry<*>, h: Highlight) {
+            val stats = barPair.first.getEntryForIndex(h.x.toInt())
 
             val produced = stats.positiveSum
             val consumed = stats.negativeSum
-            val date = stats.data as Date
+            val date = stats.data ?: return
             pointSelected.invoke(BarPoint(produced, consumed, date))
         }
     }

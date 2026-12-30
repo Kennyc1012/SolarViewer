@@ -1,13 +1,16 @@
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
 }
 
 android {
-    compileSdk libs.versions.compileSdk.get().toInteger()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInteger()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInteger()
+        }
+    }
 
     defaultConfig {
-        minSdkVersion libs.versions.minSdk.get().toInteger()
+        minSdk = libs.versions.minSdk.get().toInteger()
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
@@ -24,9 +27,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     namespace 'com.kennyc.solarviewer.data'
-    kotlinOptions {
-        jvmTarget = '17'
-    }
 }
 
 dependencies {

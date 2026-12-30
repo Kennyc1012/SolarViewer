@@ -2,12 +2,15 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.hilt)
 }
 
 android {
-    compileSdk libs.versions.compileSdk.get().toInteger()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInteger()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInteger()
+        }
+    }
 
     buildFeatures {
         viewBinding true
@@ -17,8 +20,8 @@ android {
 
     defaultConfig {
         applicationId "com.kennyc.solarviewer"
-        minSdkVersion libs.versions.minSdk.get().toInteger()
-        targetSdkVersion libs.versions.targetSdk.get().toInteger()
+        minSdk = libs.versions.minSdk.get().toInteger()
+        targetSdk = libs.versions.targetSdk.get().toInteger()
         versionCode 1
         versionName "1.0"
         buildConfigField "String", "API_KEY", "\"${project.findProperty('API_KEY')}\""
@@ -40,14 +43,11 @@ android {
     }
 
     namespace 'com.kennyc.solarviewer'
-    kotlinOptions {
-        jvmTarget = '17'
-    }
 }
 
-tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile).configureEach {
+kotlin {
     compilerOptions {
-        freeCompilerArgs.addAll('-Xjvm-default=all-compatibility')
+        freeCompilerArgs.addAll('-jvm-default=enable')
     }
 }
 
@@ -78,6 +78,8 @@ dependencies {
     // Hilt
     implementation libs.hilt.android
     ksp libs.hilt.compiler
+    // Hilt bundles an older metadata reader that rejects classes built with newer Kotlin versions
+    ksp libs.kotlin.metadata.jvm
     implementation libs.hilt.navigation.compose
 
     // Modules

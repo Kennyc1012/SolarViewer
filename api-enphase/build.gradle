@@ -1,15 +1,18 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.hilt)
 }
 
 android {
-    compileSdk libs.versions.compileSdk.get().toInteger()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInteger()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInteger()
+        }
+    }
 
     defaultConfig {
-        minSdkVersion libs.versions.minSdk.get().toInteger()
+        minSdk = libs.versions.minSdk.get().toInteger()
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
@@ -26,9 +29,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     namespace 'com.kennyc.api_enphase'
-    kotlinOptions {
-        jvmTarget = '17'
-    }
 }
 
 dependencies {
@@ -42,4 +42,6 @@ dependencies {
     // Hilt
     implementation libs.hilt.android
     ksp libs.hilt.compiler
+    // Hilt bundles an older metadata reader that rejects classes built with newer Kotlin versions
+    ksp libs.kotlin.metadata.jvm
 }
