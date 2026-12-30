@@ -10,6 +10,7 @@ import com.kennyc.solarviewer.utils.ContentState
 import com.kennyc.solarviewer.utils.ErrorState
 import com.kennyc.solarviewer.utils.LoadingState
 import com.kennyc.solarviewer.utils.UiState
+import com.kennyc.solarviewer.widget.WidgetStateStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +25,8 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repo: SolarRepository,
-    private val clock: Clock
+    private val clock: Clock,
+    private val widgetStateStore: WidgetStateStore
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<UiState>(LoadingState)
@@ -45,7 +47,11 @@ class HomeViewModel @Inject constructor(
                     val end = (start + TimeUnit.HOURS.toMillis(24))
                         .takeIf { time -> !clock.isInFuture(time) }
                     _state.value = try {
-                        ContentState(repo.getSystemReport(system, start, end))
+                        val report = repo.getSystemReport(system, start, end)
+                        if (start == clock.midnight(clock.currentDate())) {
+                            viewModelScope.launch { widgetStateStore.showReport(report) }
+                        }
+                        ContentState(report)
                     } catch (t: Throwable) {
                         ErrorState(t)
                     }

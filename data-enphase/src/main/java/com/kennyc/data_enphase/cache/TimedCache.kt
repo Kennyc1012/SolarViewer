@@ -11,6 +11,7 @@ private const val TAG = "TimedCache"
 class TimedCache(private val logger: Logger, private val clock: Clock) {
     private val map: LinkedHashMap<String, TimedWrapper> = linkedMapOf()
 
+    @Synchronized
     fun get(key: String): Any? {
         return map[key]
             .takeIf { it != null }
@@ -37,6 +38,7 @@ class TimedCache(private val logger: Logger, private val clock: Clock) {
             }
     }
 
+    @Synchronized
     fun put(key: String, any: Any) {
         val cal = Calendar.getInstance(Locale.getDefault()).apply { time = clock.currentDate() }
         val minutes = cal.get(Calendar.MINUTE)

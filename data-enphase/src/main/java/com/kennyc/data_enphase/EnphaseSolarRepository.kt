@@ -230,7 +230,7 @@ class EnphaseSolarRepository(
     private fun convertException(exception: Throwable): Throwable {
         if (exception is NetworkException) {
             return when (exception.code) {
-                409 -> RateLimitException()
+                409, 429 -> RateLimitException()
                 422 -> InvalidDateRangeException()
                 else -> exception
             }

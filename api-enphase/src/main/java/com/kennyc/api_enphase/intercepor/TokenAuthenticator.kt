@@ -8,6 +8,7 @@ import okhttp3.Credentials
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
+import retrofit2.HttpException
 
 class TokenAuthenticator(
     private val authApi: AuthApi,
@@ -37,7 +38,10 @@ class TokenAuthenticator(
             val refreshed = runCatching {
                 runBlocking { authApi.refresh(basic, refreshToken = refresh) }
             }.getOrElse {
-                runBlocking { tokenStore.clearTokens() }
+                // Only sign out if the refresh token was rejected, not for network or server problems
+                if (it is HttpException && it.code() in listOf(400, 401)) {
+                    runBlocking { tokenStore.clearTokens() }
+                }
                 return null
             }
 

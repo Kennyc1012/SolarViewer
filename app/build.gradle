@@ -75,6 +75,10 @@ dependencies {
     implementation libs.lifecycle.viewmodel.compose
     implementation libs.navigation.compose
 
+    // Widget
+    implementation libs.glance.appwidget
+    implementation libs.work.runtime
+
     // Hilt
     implementation libs.hilt.android
     ksp libs.hilt.compiler

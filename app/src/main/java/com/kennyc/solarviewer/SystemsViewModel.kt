@@ -7,9 +7,9 @@ import com.kennyc.solarviewer.data.LocalSettings
 import com.kennyc.solarviewer.data.SolarRepository
 import com.kennyc.solarviewer.data.model.EMPTY_SYSTEM
 import com.kennyc.solarviewer.data.model.SolarSystem
+import com.kennyc.solarviewer.utils.findCurrentSystem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Date
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,13 +32,7 @@ class SystemsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val lastUsed = localSettings.getStoredString(KEY_LAST_USED_SYSTEM, DEFAULT_VALUE)
-            val systems = repo.getSolarSystems().first()
-            val pick = lastUsed.takeIf { it != DEFAULT_VALUE }
-                ?.let { id -> systems.firstOrNull { it.id == id } }
-                ?: systems.firstOrNull()
-                ?: EMPTY_SYSTEM
-            repo.currentSystem = pick
+            repo.currentSystem = repo.findCurrentSystem(localSettings) ?: EMPTY_SYSTEM
         }
         setNewDate(currentTime)
     }
@@ -47,6 +41,3 @@ class SystemsViewModel @Inject constructor(
         repo.currentDate = newDate
     }
 }
-
-private const val KEY_LAST_USED_SYSTEM = "KEY_LAST_USED_SYSTEM"
-private const val DEFAULT_VALUE = "SystemsViewModel.NONE"

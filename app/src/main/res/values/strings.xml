@@ -26,6 +26,19 @@
     <string name="rate_limit_error">User has been rate limited. Please try again in a few minutes.</string>
     <string name="error_retry">Retry</string>
 
+    <!-- Widget -->
+    <string name="widget_name">Today at a glance</string>
+    <string name="widget_description">Today\'s solar production and energy use</string>
+    <string name="widget_solar">Solar</string>
+    <string name="widget_exported">Exported</string>
+    <string name="widget_imported">Imported</string>
+    <string name="widget_net">Net</string>
+    <string name="widget_used">kWh used</string>
+    <string name="widget_as_of">kWh · %s</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_signed_out">Tap to sign in</string>
+    <string name="widget_no_data">No data yet. Tap to open Solar Viewer.</string>
+
     <string name="button_ok">Okay</string>
 
 </resources>
