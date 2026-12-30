@@ -13,11 +13,11 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.res.ResourcesCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.components.XAxis
@@ -29,8 +29,11 @@ import com.github.mikephil.charting.highlight.Highlight
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener
 import com.kennyc.solarviewer.R
 import com.kennyc.solarviewer.data.model.SolarGraphData
+import com.kennyc.solarviewer.ui.Aurora_Text_Muted
+import com.kennyc.solarviewer.ui.Consumption
 import com.kennyc.solarviewer.ui.Error
 import com.kennyc.solarviewer.ui.Loading
+import com.kennyc.solarviewer.ui.Production
 import com.kennyc.solarviewer.ui.RefreshLifecycle
 import com.kennyc.solarviewer.ui.timeFormatter
 import com.kennyc.solarviewer.utils.ContentState
@@ -86,15 +89,15 @@ fun BarGraph(
     AndroidView(modifier = modifier,
             factory = { context ->
                 BarChart(context).apply {
-                    val white = resources.getColor(R.color.white_80, context.theme)
+                    val labelColor = Aurora_Text_Muted.toArgb()
                     xAxis.isDrawGridLinesEnabled = false
                     xAxis.position = XAxis.XAxisPosition.BOTH_SIDED
                     axisRight.isEnabled = false
                     axisLeft.isDrawGridLinesEnabled = false
-                    axisLeft.textColor = white
+                    axisLeft.textColor = labelColor
                     axisLeft.valueFormatter = BarChartYAxisFormatter()
-                    xAxis.textColor = white
-                    legend.textColor = white
+                    xAxis.textColor = labelColor
+                    legend.textColor = labelColor
                     xAxis.position = XAxis.XAxisPosition.BOTTOM
                     isPinchZoomEnabled = false
                     isScaleEnabled = false
@@ -111,10 +114,8 @@ private fun generateBarData(
         context: Context,
         solarData: List<SolarGraphData>
 ): Pair<BarDataSet<Date>, List<Date>> {
-    val producedColor =
-            ResourcesCompat.getColor(context.resources, R.color.color_production, context.theme)
-    val consumedColor =
-            ResourcesCompat.getColor(context.resources, R.color.color_consumption, context.theme)
+    val producedColor = Production.toArgb()
+    val consumedColor = Consumption.toArgb()
 
     val barColors = Array(solarData.size) {
         when (it % 2 == 0) {

@@ -73,6 +73,7 @@ core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx"
 material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
 browser = { module = "androidx.browser:browser", version.ref = "browser" }
 glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
+glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 
 [plugins]

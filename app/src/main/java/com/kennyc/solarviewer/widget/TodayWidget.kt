@@ -48,6 +48,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.material3.ColorProviders
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
@@ -56,14 +57,18 @@ import androidx.glance.unit.ColorProvider
 import com.kennyc.solarviewer.MainActivityCompose
 import com.kennyc.solarviewer.R
 import com.kennyc.solarviewer.data.model.SolarSystemReport
-import com.kennyc.solarviewer.ui.Blue_800
+import com.kennyc.solarviewer.ui.AuroraColorScheme
+import com.kennyc.solarviewer.ui.Aurora_Surface
 import com.kennyc.solarviewer.ui.Consumption
+import com.kennyc.solarviewer.ui.Exported
 import com.kennyc.solarviewer.ui.Production
 import com.kennyc.solarviewer.utils.asKilowatt
 import java.text.DecimalFormat
 import java.util.Date
 
 private const val RING_STROKE_FRACTION = 0.09f
+
+private val widgetColors = ColorProviders(AuroraColorScheme)
 
 class TodayWidget : GlanceAppWidget() {
 
@@ -74,7 +79,7 @@ class TodayWidget : GlanceAppWidget() {
         store.load()
         provideContent {
             val state by store.state.collectAsState()
-            GlanceTheme { TodayContent(state) }
+            GlanceTheme(colors = widgetColors) { TodayContent(state) }
         }
     }
 }
@@ -92,6 +97,7 @@ class RefreshAction : ActionCallback {
 private fun TodayContent(state: WidgetState) {
     Scaffold(
         modifier = GlanceModifier.clickable(actionStartActivity<MainActivityCompose>()),
+        backgroundColor = ColorProvider(Aurora_Surface),
         horizontalPadding = 16.dp
     ) {
         val report = state.report
@@ -133,7 +139,7 @@ private fun Report(report: SolarSystemReport) {
                 R.string.widget_solar, report.productionInWatts.asKwh(), row
             )
             Stat(
-                R.drawable.ic_export_power_24, ColorProvider(Blue_800),
+                R.drawable.ic_export_power_24, ColorProvider(Exported),
                 R.string.widget_exported, report.exportedInWatts.asKwh(), row
             )
             Stat(
@@ -146,7 +152,7 @@ private fun Report(report: SolarSystemReport) {
             )
             Stat(
                 if (report.isNetPositive) R.drawable.ic_arrow_top_right_24 else R.drawable.ic_arrow_bottom_left_24,
-                GlanceTheme.colors.onSurface,
+                GlanceTheme.colors.tertiary,
                 R.string.widget_net,
                 (if (report.isNetPositive) "+" else "") + report.netEnergy.asKwh(),
                 row,

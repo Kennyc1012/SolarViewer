@@ -6,9 +6,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.kennyc.solarviewer.auth.LoginScreen
@@ -36,30 +39,32 @@ class MainActivityCompose : ComponentActivity() {
 
         setContent {
             AppTheme {
-                val authState by authManager.state.collectAsStateWithLifecycle()
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    val authState by authManager.state.collectAsStateWithLifecycle()
 
-                val signIn: (() -> Unit) = remember {
-                    {
-                        lifecycleScope.launch {
-                            CustomTabsIntent.Builder().build()
-                                .launchUrl(
-                                    this@MainActivityCompose,
-                                    authManager.buildAuthorizeUri()
-                                )
+                    val signIn: (() -> Unit) = remember {
+                        {
+                            lifecycleScope.launch {
+                                CustomTabsIntent.Builder().build()
+                                    .launchUrl(
+                                        this@MainActivityCompose,
+                                        authManager.buildAuthorizeUri()
+                                    )
+                            }
                         }
                     }
-                }
 
-                when (val s = authState) {
-                    AuthState.Authorized -> MainScreen(systemsViewModel)
+                    when (val s = authState) {
+                        AuthState.Authorized -> MainScreen(systemsViewModel)
 
-                    is AuthState.Error -> LoginScreen(
-                        errorMessage = s.message,
-                        onSignInClick = signIn
-                    )
+                        is AuthState.Error -> LoginScreen(
+                            errorMessage = s.message,
+                            onSignInClick = signIn
+                        )
 
-                    AuthState.Unauthorized,
-                    AuthState.Unknown -> LoginScreen(onSignInClick = signIn)
+                        AuthState.Unauthorized,
+                        AuthState.Unknown -> LoginScreen(onSignInClick = signIn)
+                    }
                 }
             }
         }

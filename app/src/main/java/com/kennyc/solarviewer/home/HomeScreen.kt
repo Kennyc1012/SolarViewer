@@ -4,7 +4,6 @@ import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.annotation.FloatRange
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -17,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -37,6 +37,9 @@ import java.util.*
 import kotlin.math.abs
 import androidx.compose.ui.platform.LocalLocale
 
+// How much of its energy color a card shows over the dark surface
+private const val CARD_TINT = 0.16f
+
 //region StatCard
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,8 +52,11 @@ fun StatCard(
         modifier: Modifier = Modifier
 ) {
     Card(
-            shape = RoundedCornerShape(10.dp),
-            colors = CardDefaults.cardColors(containerColor = color),
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(
+                    containerColor = color.copy(alpha = CARD_TINT)
+                            .compositeOver(MaterialTheme.colorScheme.surfaceContainer)
+            ),
             modifier = modifier
                     .fillMaxHeight()
     )
@@ -58,7 +64,7 @@ fun StatCard(
         Box(modifier = modifier
                 .fillMaxHeight()
                 .fillMaxWidth()) {
-            StatTitle(title, icon)
+            StatTitle(title, icon, color)
             Text(
                     text = energy.asKilowattString() + "kWh",
                     modifier = Modifier
@@ -66,7 +72,7 @@ fun StatCard(
                             .align(Alignment.CenterStart),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Medium,
-                    color = White_80
+                    color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
@@ -76,14 +82,14 @@ fun StatCard(
                             .align(Alignment.BottomStart),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Normal,
-                    color = White_80
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
 }
 
 @Composable
-fun StatTitle(title: String, @DrawableRes icon: Int) {
+fun StatTitle(title: String, @DrawableRes icon: Int, color: Color) {
     Row(
             modifier = Modifier
                     .fillMaxWidth()
@@ -95,10 +101,10 @@ fun StatTitle(title: String, @DrawableRes icon: Int) {
                 text = title,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Normal,
-                color = White_80
+                color = color
         )
 
-        Image(painter = painterResource(id = icon), null)
+        Icon(painter = painterResource(id = icon), contentDescription = null, tint = color)
     }
 }
 
@@ -121,7 +127,7 @@ private fun StatGrid(report: SolarSystemReport, modifier: Modifier = Modifier) {
                     energy = report.exportedInWatts,
                     footer = stringResource(id = R.string.home_stat_exported),
                     icon = R.drawable.ic_export_power_24,
-                    color = Blue_800,
+                    color = Exported,
                     modifier = Modifier
                             .weight(1f)
                             .padding(start = 4.dp, top = 8.dp, bottom = 4.dp, end = 8.dp)
@@ -165,7 +171,7 @@ private fun StatGrid(report: SolarSystemReport, modifier: Modifier = Modifier) {
                     energy = abs(report.netEnergy),
                     footer = stringResource(id = footer),
                     icon = icon,
-                    color = GRAY_800,
+                    color = NetEnergy,
                     modifier = Modifier
                             .weight(1f)
                             .padding(start = 4.dp, top = 8.dp, bottom = 8.dp, end = 8.dp)

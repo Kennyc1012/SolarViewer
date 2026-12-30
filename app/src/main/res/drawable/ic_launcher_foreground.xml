@@ -3,7 +3,7 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108"
-    android:tint="#FFFFFF">
+    android:tint="#4DF0B8">
   <group android:scaleX="2.088"
       android:scaleY="2.088"
       android:translateX="28.944"

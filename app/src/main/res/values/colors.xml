@@ -2,7 +2,8 @@
 <resources>
     <color name="white_80">#CCFFFFFF</color>
 
-    <color name="color_production">#FF00bfa5</color>
-    <color name="color_consumption">#FFff8f00</color>
+    <!-- Same as Aurora_Background and Aurora_Surface in Color.kt -->
+    <color name="background">#FF0A1220</color>
+    <color name="navigation_bar">#FF14213A</color>
 
 </resources>
