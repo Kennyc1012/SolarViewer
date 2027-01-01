@@ -2,8 +2,11 @@ package com.kennyc.solarviewer.daily
 
 import com.github.mikephil.charting.components.AxisBase
 import com.github.mikephil.charting.formatter.IAxisValueFormatter
-import kotlin.math.abs
+import java.text.DecimalFormat
 
 class BarChartYAxisFormatter : IAxisValueFormatter {
-    override fun getFormattedValue(value: Float, axis: AxisBase): String = abs(value.toInt()).toString() + "wH"
+
+    private val formatter = DecimalFormat("#.##")
+
+    override fun getFormattedValue(value: Float, axis: AxisBase): String = formatter.format(value) + "kWh"
 }

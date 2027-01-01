@@ -12,8 +12,6 @@ import com.kennyc.solarviewer.utils.ContentState
 import com.kennyc.solarviewer.utils.ErrorState
 import com.kennyc.solarviewer.utils.LoadingState
 import com.kennyc.solarviewer.utils.UiState
-import com.kennyc.solarviewer.utils.toNegative
-// BarPoint lives in same package (daily)
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -25,7 +23,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
-import java.util.Date
 import java.util.concurrent.TimeUnit
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -36,45 +33,16 @@ class DailyViewModel @Inject constructor(
     private val clock: Clock
 ) : ViewModel() {
 
-    private val _selectedBarPoint = MutableStateFlow(BarPoint.EMPTY_POINT)
-    val selectedBarPoint: StateFlow<BarPoint> = _selectedBarPoint.asStateFlow()
+    private val _selectedHour = MutableStateFlow<SolarGraphData?>(null)
+    val selectedHour: StateFlow<SolarGraphData?> = _selectedHour.asStateFlow()
 
     private val _state = MutableStateFlow<UiState>(LoadingState)
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     private var job: Job? = null
 
-    private fun buildData(
-        consumed: List<ConsumptionStats>,
-        produced: List<ProductionStats>
-    ): List<SolarGraphData> {
-        val entries = mutableListOf<SolarGraphData>()
-        for (x in consumed.indices) {
-            val consumedItem = consumed[x]
-            val producedItem = produced[x]
-            val date = Date(TimeUnit.SECONDS.toMillis(producedItem.endingAtTS))
-            entries.add(
-                SolarGraphData(
-                    x.toFloat(),
-                    producedItem.powerCreatedInWh.toFloat(),
-                    consumedItem.powerConsumedInWh.toNegative().toFloat(),
-                    date
-                )
-            )
-        }
-        if (entries.size < DAY_STAT_SIZE) {
-            var time = consumed.last().endingAtTS
-            for (x in entries.size until DAY_STAT_SIZE) {
-                time += TimeUnit.MINUTES.toSeconds(15)
-                val date = Date(TimeUnit.SECONDS.toMillis(time))
-                entries.add(SolarGraphData(x.toFloat(), 0f, 0f, date))
-            }
-        }
-        return entries
-    }
-
-    fun setSelectedBarPoint(point: BarPoint) {
-        _selectedBarPoint.value = point
+    fun setSelectedHour(hour: SolarGraphData?) {
+        _selectedHour.value = hour
     }
 
     fun refresh() {
@@ -86,6 +54,7 @@ class DailyViewModel @Inject constructor(
             ) { date, system -> date to system }
                 .collectLatest { (date, system) ->
                     _state.value = LoadingState
+                    _selectedHour.value = null
                     val start = clock.midnight(date)
                     val end = (start + TimeUnit.HOURS.toMillis(24))
                         .takeIf { !clock.isInFuture(it) }
@@ -99,7 +68,7 @@ class DailyViewModel @Inject constructor(
                             val production = results[0] as List<ProductionStats>
                             @Suppress("UNCHECKED_CAST")
                             val consumption = results[1] as List<ConsumptionStats>
-                            ContentState(buildData(consumption, production))
+                            ContentState(groupByHour(consumption, production))
                         }
                     } catch (t: Throwable) {
                         ErrorState(t)
@@ -113,5 +82,3 @@ class DailyViewModel @Inject constructor(
         job?.cancel()
     }
 }
-
-private const val DAY_STAT_SIZE = 96

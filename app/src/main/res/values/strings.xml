@@ -16,10 +16,12 @@
     <string name="home_kwh_consumed">%1$skWh\nConsumed\nas of %2$s</string>
 
     <!-- Daily Fragment -->
-    <string name="daily_stat_header_both">%1$dwH produced, %2$dwH consumed at %3$s</string>
-    <string name="daily_stat_header_consumed">%1$dwH consumed at %2$s</string>
-    <string name="daily_produced">%skWh Produced</string>
-    <string name="daily_consumed">%skWh Consumed</string>
+    <string name="daily_used">%skWh used</string>
+    <string name="daily_produced">%skWh solar produced</string>
+    <string name="daily_produced_between">%1$skWh solar produced · %2$s to %3$s</string>
+    <string name="daily_legend_solar">Solar used %skWh</string>
+    <string name="daily_legend_imported">From grid %skWh</string>
+    <string name="daily_legend_exported">Exported %skWh</string>
 
     <!-- Errors -->
     <string name="date_error">Invalid date range for system</string>
